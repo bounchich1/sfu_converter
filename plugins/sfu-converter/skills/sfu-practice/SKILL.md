@@ -1,6 +1,6 @@
 ---
 name: sfu-practice
-description: Use for SFU practice reports — отчёт по практике, учебная/производственная/преддипломная практика, отчёт о практике (profile practice_reports). Trigger on "практика", "отчёт по практике", "производственная практика", "учебная практика", "преддипломная", "practice report SFU". Produces V2 TXT with Введение / задачи практики / выполненные работы / Заключение, then defers to sfu-common.
+description: "Use for SFU practice reports — отчёт по практике, учебная/производственная/преддипломная практика, отчёт о практике (profile practice_reports). Trigger on \"практика\", \"отчёт по практике\", \"производственная практика\", \"учебная практика\", \"преддипломная\", \"practice report SFU\". Produces V2 TXT with Введение / задачи практики / выполненные работы / Заключение, then defers to sfu-common."
 ---
 
 # Отчёт по практике — SFU

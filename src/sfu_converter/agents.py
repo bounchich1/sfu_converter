@@ -1,14 +1,15 @@
 """Установка навыков sfu-converter в поддерживаемые AI-агенты.
 
-Команды агентов забирают плагин из репозитория на GitHub, поэтому локальные
-файлы при установке не требуются. Все сообщения и интерактивное меню — на
-русском языке.
+Codex получает навык и шаблон из установленного Python-пакета, Claude —
+из marketplace на GitHub. Все сообщения и интерактивное меню — на русском языке.
 """
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
+import sys
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -40,7 +41,7 @@ PROVIDERS: tuple[Provider, ...] = (
         "codex",
         "Codex CLI",
         "codex",
-        "codex plugin install",
+        "Python package → codex plugin add",
         CODEX_COMMANDS,
     ),
 )
@@ -74,9 +75,7 @@ def _first_available_command(which: Which, commands: tuple[str, ...]) -> str | N
 
 
 def _configured_codex_cli_path(home: str | Path | None = None) -> str | None:
-    config_path = (
-        Path(home).expanduser() / ".codex" / "config.toml" if home else Path.home() / ".codex" / "config.toml"
-    )
+    config_path = Path(home).expanduser() / ".codex" / "config.toml" if home else Path.home() / ".codex" / "config.toml"
     try:
         lines = config_path.read_text(encoding="utf-8").splitlines()
     except OSError:
@@ -92,7 +91,15 @@ def _configured_codex_cli_path(home: str | Path | None = None) -> str | None:
 
 
 def _codex_command(*, which: Which, home: str | Path | None = None) -> str | None:
-    return _configured_codex_cli_path(home) or _first_available_command(which, CODEX_COMMANDS)
+    command = _configured_codex_cli_path(home) or _first_available_command(which, CODEX_COMMANDS)
+    if command is None and home is None and which is shutil.which:
+        from sfu_converter.codex_install import InstallError, find_codex
+
+        try:
+            return find_codex()
+        except InstallError:
+            return None
+    return command
 
 
 def _install_commands(
@@ -109,16 +116,20 @@ def _install_commands(
     codex = _codex_command(which=which, home=home)
     if codex is not None:
         return [
-            (codex, ["plugin", "marketplace", "add", REPO]),
-            (codex, ["plugin", "add", f"{PLUGIN_ID}@{PLUGIN_ID}"]),
+            (sys.executable, ["-m", "sfu_converter.codex_install", "--from-package", "--codex", codex]),
         ]
     return []
 
 
 def _default_run(command: str, args: list[str]) -> CommandResult:
     try:
-        completed = subprocess.run([command, *args], check=False, text=True, capture_output=True)
-        return CommandResult(completed.returncode, completed.stdout, completed.stderr)
+        environment = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+        completed = subprocess.run([command, *args], check=False, capture_output=True, env=environment)
+        return CommandResult(
+            completed.returncode,
+            completed.stdout.decode("utf-8", "replace"),
+            completed.stderr.decode("utf-8", "replace"),
+        )
     except FileNotFoundError:
         return CommandResult(127, stderr=f"Command not found: {command}")
 
@@ -149,18 +160,6 @@ def _is_idempotent_claude_result(provider: Provider, args: list[str], result: Co
     if args[:3] == ["plugin", "marketplace", "add"]:
         return "already" in output and any(token in output for token in ("marketplace", "exists", "configured"))
     if args[:2] == ["plugin", "install"]:
-        return "already" in output and any(token in output for token in ("plugin", "installed", "enabled"))
-    return False
-
-
-def _is_idempotent_codex_result(provider: Provider, args: list[str], result: CommandResult) -> bool:
-    if provider.id != "codex" or result.returncode == 0:
-        return False
-
-    output = f"{result.stdout}\n{result.stderr}".lower()
-    if args[:3] == ["plugin", "marketplace", "add"]:
-        return "already" in output and any(token in output for token in ("marketplace", "exists", "configured"))
-    if args[:2] == ["plugin", "add"]:
         return "already" in output and any(token in output for token in ("plugin", "installed", "enabled"))
     return False
 
@@ -197,7 +196,7 @@ def install_provider(
         result = _as_command_result(run(command, args))
         if result.returncode == 0:
             continue
-        if _is_idempotent_claude_result(provider, args, result) or _is_idempotent_codex_result(provider, args, result):
+        if _is_idempotent_claude_result(provider, args, result):
             if args[:3] == ["plugin", "marketplace", "add"]:
                 emit(f"  [ok] Marketplace уже настроено: {provider.label}")
             else:

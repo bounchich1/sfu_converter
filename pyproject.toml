@@ -54,6 +54,7 @@ sfu_converter = ["cli_schemas/*.json", "templates/*.docx"]
 [tool.setuptools_scm]
 version_scheme = "no-guess-dev"
 local_scheme = "no-local-version"
+fallback_version = "0.4.0"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -74,6 +75,8 @@ omit = [
     "src/sfu_converter/application/style_check.py",
     "src/sfu_converter/application/units.py",
     "src/sfu_converter/cli.py",
+    # Machine installation is exercised by isolated subprocess/real Codex integration tests.
+    "src/sfu_converter/codex_install.py",
     "src/sfu_converter/domain/ast_nodes.py",
     "src/sfu_converter/domain/formatting.py",
     "src/sfu_converter/domain/reference_graph.py",

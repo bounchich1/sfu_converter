@@ -1,6 +1,6 @@
 ---
 name: sfu-small-works
-description: Use for small SFU written works — реферат, контрольная работа, расчётно-графическое задание (РГЗ), расчётное задание, эссе (profile small_written_works). Trigger on "реферат", "контрольная", "контрольная работа", "РГЗ", "расчётно-графическое", "эссе", "essay SFU". Produces a lighter V2 TXT structure, then defers to sfu-common.
+description: "Use for small SFU written works — реферат, контрольная работа, расчётно-графическое задание (РГЗ), расчётное задание, эссе (profile small_written_works). Trigger on \"реферат\", \"контрольная\", \"контрольная работа\", \"РГЗ\", \"расчётно-графическое\", \"эссе\", \"essay SFU\". Produces a lighter V2 TXT structure, then defers to sfu-common."
 ---
 
 # Реферат / контрольная / РГЗ / эссе — SFU

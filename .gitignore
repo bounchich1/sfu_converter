@@ -72,3 +72,5 @@ skills-lock.json
 /.pytmp/
 /.pt_tmp/
 /dist_verify/
+
+/.test-*/

@@ -1,6 +1,6 @@
 ---
 name: sfu-report-lab
-description: Use for the DEFAULT SFU report — лабораторная работа, отчёт по лабораторной работе, практическая работа, проектная работа (profile lab_practical_project_reports). Trigger on "лаба", "лабораторная №N", "отчёт по практической работе", "проектное задание", "lab report SFU". Produces V2 TXT with the standard Цель / Задачи / Ход работы structure, then defers to sfu-common for lint + convert.
+description: "Use for the DEFAULT SFU report — лабораторная работа, отчёт по лабораторной работе, практическая работа, проектная работа (profile lab_practical_project_reports). Trigger on \"лаба\", \"лабораторная №N\", \"отчёт по практической работе\", \"проектное задание\", \"lab report SFU\". Produces V2 TXT with the standard Цель / Задачи / Ход работы structure, then defers to sfu-common for lint + convert."
 ---
 
 # Лабораторная / практическая / проектная работа — SFU

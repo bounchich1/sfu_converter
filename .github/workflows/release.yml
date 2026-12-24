@@ -40,6 +40,8 @@ jobs:
           /tmp/smoke/bin/pip install dist/*.whl
           /tmp/smoke/bin/sfu-converter --help
           /tmp/smoke/bin/python -c "import sfu_converter; print(sfu_converter.__version__)"
+          /tmp/smoke/bin/python -c "from importlib.resources import files; p=files('sfu_converter').joinpath('plugin_bundle'); assert p.joinpath('.codex-plugin/plugin.json').is_file(); assert p.joinpath('codex-skills/sfu-converter/SKILL.md').is_file(); assert p.joinpath('assets/template1.docx').is_file(); assert p.joinpath('scripts/run_converter.py').is_file()"
+          /tmp/smoke/bin/python -m sfu_converter.codex_install --help
       - uses: actions/upload-artifact@v4
         with:
           name: dist

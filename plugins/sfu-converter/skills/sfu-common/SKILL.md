@@ -1,6 +1,6 @@
 ---
 name: sfu-common
-description: Shared rules for generating any SFU (Сибирский Федеральный Университет / СФУ) academic document in V2 TXT syntax and converting to DOCX via the sfu-converter CLI. Loaded together with a profile skill (sfu-report-lab, sfu-coursework, sfu-vkr, sfu-research, sfu-practice, sfu-small-works). Also handles generic "convert this TXT to DOCX SFU style" / "lint my SFU report" when no specific document type is named. Covers V2 syntax, the lint→fix→convert loop, diagnostics, metadata, and bibliography.
+description: "Shared rules for generating any SFU (Сибирский Федеральный Университет / СФУ) academic document in V2 TXT syntax and converting to DOCX via the sfu-converter CLI. Loaded together with a profile skill (sfu-report-lab, sfu-coursework, sfu-vkr, sfu-research, sfu-practice, sfu-small-works). Also handles generic \"convert this TXT to DOCX SFU style\" / \"lint my SFU report\" when no specific document type is named. Covers V2 syntax, the lint→fix→convert loop, diagnostics, metadata, and bibliography."
 ---
 
 # SFU Converter — common requirements

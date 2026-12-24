@@ -1,6 +1,8 @@
 # CLI — commands & the lint→fix→convert loop
 
-After `pipx install sfu-converter`, the command is `sfu-converter`. In a dev checkout without the
+For the script-installed Codex plugin, use the exact Python/launcher prefix from `codex-skills/sfu-converter/runtime.md` in place of `sfu-converter` in every example below. Run in the current user project. The launcher selects its bundled template by absolute path; no template copy in the project is needed.
+
+For a standalone `pipx install sfu-converter`, the command is `sfu-converter`. In a dev checkout without the
 console script on PATH, use `python -m sfu_converter.cli` instead — identical arguments.
 
 ## Commands

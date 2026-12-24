@@ -1,6 +1,6 @@
 {
   "name": "sfu-converter",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "description": "Single-skill Codex plugin for Siberian Federal University (СФУ) academic documents. Routes document types, generates V2 TXT, lints, fixes, and converts to DOCX via the sfu-converter CLI.",
   "author": {
     "name": "bounchich1",

@@ -1,6 +1,6 @@
 ---
 name: sfu-research
-description: Use for SFU research-work reports — отчёт о НИР, научно-исследовательская работа, отчёт о научно-исследовательской работе магистранта (profile research_reports). Trigger on "НИР", "отчёт по НИР", "научно-исследовательская работа", "research report SFU". Produces V2 TXT with Реферат / Введение / разделы НИР / Заключение / Список источников, then defers to sfu-common.
+description: "Use for SFU research-work reports — отчёт о НИР, научно-исследовательская работа, отчёт о научно-исследовательской работе магистранта (profile research_reports). Trigger on \"НИР\", \"отчёт по НИР\", \"научно-исследовательская работа\", \"research report SFU\". Produces V2 TXT with Реферат / Введение / разделы НИР / Заключение / Список источников, then defers to sfu-common."
 ---
 
 # Отчёт о научно-исследовательской работе (НИР) — SFU

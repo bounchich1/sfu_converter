@@ -1,0 +1,8 @@
+recursive-include plugins/sfu-converter *.md *.json *.yaml *.py *.docx
+recursive-include templates *.docx
+include install.ps1 install.sh
+include scripts/install_codex.py
+prune .claude
+prune .idea
+exclude .coverage coverage.json coverage.xml
+global-exclude *.pyc

@@ -1,6 +1,6 @@
 ---
 name: sfu-vkr
-description: Use for SFU graduation qualification work — ВКР, выпускная квалификационная работа, бакалаврская/дипломная работа, магистерская диссертация, дипломный проект (profile graduation_qualification_work). Trigger on "ВКР", "выпускная", "диплом", "дипломная работа", "магистерская диссертация", "VKR SFU". Produces V2 TXT with Реферат / Введение / главы / Заключение / Список источников / Приложения, then defers to sfu-common.
+description: "Use for SFU graduation qualification work — ВКР, выпускная квалификационная работа, бакалаврская/дипломная работа, магистерская диссертация, дипломный проект (profile graduation_qualification_work). Trigger on \"ВКР\", \"выпускная\", \"диплом\", \"дипломная работа\", \"магистерская диссертация\", \"VKR SFU\". Produces V2 TXT with Реферат / Введение / главы / Заключение / Список источников / Приложения, then defers to sfu-common."
 ---
 
 # Выпускная квалификационная работа (ВКР) — SFU

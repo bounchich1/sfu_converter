@@ -1,6 +1,6 @@
 ---
 name: sfu-coursework
-description: Use for SFU coursework — курсовая работа, курсовой проект (profile coursework). Trigger on "курсовая", "курсовой проект", "курсач", "coursework SFU". Produces V2 TXT with Введение / аналитическая + проектная главы / Заключение / Список источников / Приложения, then defers to sfu-common for lint + convert.
+description: "Use for SFU coursework — курсовая работа, курсовой проект (profile coursework). Trigger on \"курсовая\", \"курсовой проект\", \"курсач\", \"coursework SFU\". Produces V2 TXT with Введение / аналитическая + проектная главы / Заключение / Список источников / Приложения, then defers to sfu-common for lint + convert."
 ---
 
 # Курсовая работа / курсовой проект — SFU

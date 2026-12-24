@@ -14,6 +14,21 @@ def test_provider_lookup_returns_provider_or_none():
     assert agents._provider("unknown") is None
 
 
+def test_codex_detection_uses_desktop_discovery_when_path_is_missing(monkeypatch):
+    from sfu_converter import codex_install
+
+    monkeypatch.setattr(agents, "_configured_codex_cli_path", lambda _: None)
+    monkeypatch.setattr(agents, "_first_available_command", lambda *_: None)
+    monkeypatch.setattr(codex_install, "find_codex", lambda: "/desktop/codex")
+    assert agents._codex_command(which=agents.shutil.which) == "/desktop/codex"
+
+    def missing():
+        raise codex_install.InstallError("Codex не найден")
+
+    monkeypatch.setattr(codex_install, "find_codex", missing)
+    assert agents._codex_command(which=agents.shutil.which) is None
+
+
 def test_detect_available_filters_by_command_presence(tmp_path):
     present = {"claude"}
 
@@ -63,8 +78,7 @@ def test_install_commands_codex_uses_plugin_marketplace_and_add(tmp_path):
     )
 
     assert commands == [
-        ("C:\\codex\\codex.exe", ["plugin", "marketplace", "add", agents.REPO]),
-        ("C:\\codex\\codex.exe", ["plugin", "add", f"{agents.PLUGIN_ID}@{agents.PLUGIN_ID}"]),
+        (sys.executable, ["-m", "sfu_converter.codex_install", "--from-package", "--codex", "C:\\codex\\codex.exe"]),
     ]
 
 
@@ -85,8 +99,7 @@ def test_install_commands_codex_prefers_configured_cli_path(tmp_path):
     )
 
     assert commands == [
-        (str(configured), ["plugin", "marketplace", "add", agents.REPO]),
-        (str(configured), ["plugin", "add", f"{agents.PLUGIN_ID}@{agents.PLUGIN_ID}"]),
+        (sys.executable, ["-m", "sfu_converter.codex_install", "--from-package", "--codex", str(configured)]),
     ]
 
 
@@ -206,15 +219,7 @@ def test_claude_idempotency_ignores_unrelated_commands():
     assert ok is False
 
 
-def test_codex_idempotency_ignores_unrelated_commands():
-    result = agents.CommandResult(1, stderr="already done")
-
-    ok = agents._is_idempotent_codex_result(agents._provider("codex"), ["plugin", "update"], result)
-
-    assert ok is False
-
-
-def test_install_provider_treats_already_configured_codex_marketplace_as_success(tmp_path):
+def test_install_provider_codex_delegates_to_packaged_installer(tmp_path):
     lines, emit = make_emit()
     calls = []
 
@@ -234,11 +239,11 @@ def test_install_provider_treats_already_configured_codex_marketplace_as_success
     )
 
     assert ok is True
-    assert [args[:2] for _, args in calls] == [["plugin", "marketplace"], ["plugin", "add"]]
-    assert any("уже настроено" in line.lower() for line in lines)
+    assert [args[:2] for _, args in calls] == [["-m", "sfu_converter.codex_install"]]
+    assert any("Готово" in line for line in lines)
 
 
-def test_install_provider_treats_already_installed_codex_plugin_as_success(tmp_path):
+def test_install_provider_codex_does_not_ignore_packaged_installer_failure(tmp_path):
     lines, emit = make_emit()
 
     def run(command, args):
@@ -255,8 +260,8 @@ def test_install_provider_treats_already_installed_codex_plugin_as_success(tmp_p
         emit=emit,
     )
 
-    assert ok is True
-    assert any("уже установлен" in line.lower() for line in lines)
+    assert ok is False
+    assert any("Не удалось установить" in line for line in lines)
 
 
 def test_install_provider_reports_command_failure_details():
@@ -394,7 +399,7 @@ def test_run_agents_only_installs_selected_bypassing_detection(tmp_path):
     )
 
     assert code == 0
-    assert calls == ["/path", "/path"]
+    assert calls == [sys.executable]
     assert any("Установлено" in line for line in lines)
 
 
@@ -421,7 +426,7 @@ def test_run_agents_all_installs_every_detected_agent(tmp_path):
     )
 
     assert code == 0
-    assert calls == ["claude", "claude", "/path", "/path"]
+    assert calls == ["claude", "claude", sys.executable]
 
 
 def test_run_agents_all_detects_codex_from_configured_cli_path(tmp_path):
@@ -445,7 +450,7 @@ def test_run_agents_all_detects_codex_from_configured_cli_path(tmp_path):
     )
 
     assert code == 0
-    assert calls == ["claude", "claude", str(configured), str(configured)]
+    assert calls == ["claude", "claude", sys.executable]
 
 
 def test_run_agents_interactive_cancel_returns_zero():
@@ -488,3 +493,9 @@ def test_default_run_missing_command_returns_127():
 
     assert result.returncode == 127
     assert "Command not found" in result.stderr
+
+
+def test_default_run_preserves_cyrillic_json_output():
+    result = agents._default_run(sys.executable, ["-c", "print('Привет, СФУ')"])
+    assert result.returncode == 0
+    assert result.stdout.strip() == "Привет, СФУ"

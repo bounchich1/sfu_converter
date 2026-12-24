@@ -9,7 +9,11 @@ richer multi-skill plugin instead — see `docs/installation.md`.
 
 ## Prerequisite
 
-The CLI must be installed: `pipx install sfu-converter` (verify `sfu-converter --help`). In a dev
+For Codex, install with `python -m pip install sfu-converter`, then register the bundled plugin
+with `python -m sfu_converter agents install --only codex` (fixed release 0.4.0+). The installed
+router skill reads `runtime.md` for its exact Python/launcher command; use that prefix for CLI
+examples below. A global command on PATH is not required. The clone installer `install.ps1`
+(or `sh install.sh`) prepares its own runtime. For standalone CLI use, pipx is also supported. In a dev
 checkout without the console script, use `python -m sfu_converter.cli` with identical arguments.
 Full per-agent setup → `docs/installation.md`.
 

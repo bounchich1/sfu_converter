@@ -25,47 +25,30 @@ generated), writes V2 TXT, lints with `sfu-converter lint`, fixes error-level di
 Shared, profile-independent material lives in [`references/`](references/): `v2-syntax.md`,
 `diagnostics.md`, `cli.md`, `metadata.md`. Profile skills stay short and link to these.
 
-## Install
+## Install in Codex
 
-```bash
-sfu-converter agents install --only claude
-sfu-converter agents install --only codex
-```
+Primary route (fixed release 0.4.0): `python -m pip install --upgrade sfu-converter`, then
+`python -m sfu_converter agents install --only codex`. The wheel includes all skill files,
+references, launcher and `template1.docx`; registration uses these installed resources without
+cloning or fetching a separate GitHub plugin. Release 0.3.0 on PyPI lacks these plugin files;
+until 0.4.0 is published, install the locally built wheel instead.
 
-Without `--only`, `sfu-converter agents install` lists agents detected from commands in `PATH`.
-Claude detection checks `claude`; Codex detection checks `codex` and can use `CODEX_CLI_PATH` from
-`~/.codex/config.toml` on Windows when the PATH shim cannot be executed from the shell. Use
-`--only <agent>` when the agent is installed but not auto-detected in the current shell.
+Alternative source installation:
 
-Claude Code users can also install manually:
+From the repository clone, run `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1`
+on Windows, or `sh install.sh` on macOS/Linux. Python 3.10+, Codex and network access to install
+Python dependencies are required. Missing Python produces a Russian error instead of starting
+an automatic Python installation.
 
-```text
-/plugin marketplace add bounchich1/sfu_converter
-/plugin install sfu-converter@sfu-converter
-```
+The script installs a private converter runtime, stages only plugin assets/instructions,
+bundles `template1.docx`, and registers a local Codex marketplace. Restart Codex and use
+`$sfu-converter` in any report project. No global command or project template copy is required.
+The installed skill's `runtime.md` supplies the exact launcher command. Use it for every CLI
+example in the profile references. The launcher keeps the current project as its working directory.
 
-Codex users can also install manually:
-
-```bash
-codex plugin marketplace add bounchich1/sfu_converter
-codex plugin add sfu-converter@sfu-converter
-```
-
-Re-running the installer is safe: existing Claude marketplaces or installed plugins are treated as
-already complete, and the remaining steps continue. Codex installs a single router skill named
-`sfu-converter`; the profile skills remain packaged as internal references.
-
-## Prerequisite: install the CLI
-
-The plugin ships only the skills. Install the converter separately (one line):
-
-```bash
-pipx install sfu-converter
-# до выхода на PyPI: pipx install git+https://github.com/bounchich1/sfu_converter.git
-```
-
-After install, `sfu-converter --help` must work in the shell your agent uses. Full per-agent
-matrix: [`docs/installation.md`](../../docs/installation.md).
+Claude Code and standalone CLI workflows remain available through
+`sfu-converter agents install --only claude` and pipx respectively.
+See the repository's `docs/installation.md` for the complete instructions.
 
 ## Usage
 

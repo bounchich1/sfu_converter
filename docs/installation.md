@@ -26,7 +26,7 @@ pipx install sfu-converter
 sfu-converter --help      # проверка
 ```
 
-Пока пакет не вышел на PyPI — ставьте прямо из репозитория (тоже одной строкой):
+Установка непосредственно из репозитория вместо PyPI:
 
 ```bash
 pipx install git+https://github.com/bounchich1/sfu_converter.git
@@ -37,7 +37,7 @@ pipx install git+https://github.com/bounchich1/sfu_converter.git
 
 ## Шаг 2. Интеграция с агентом
 
-Выберите свой инструмент. Все варианты опираются на конвертер из шага 1.
+Выберите свой инструмент. Claude и standalone-режимы опираются на конвертер из шага 1. Для Codex доступны пакетная установка и отдельный установщик клона.
 
 Без `--only` команда `sfu-converter agents install` показывает найденные агенты. Автообнаружение
 проверяет доступность команд в `PATH`: для Claude Code — `claude`, для Codex — `codex`. На Windows
@@ -69,30 +69,80 @@ sfu-converter agents install --only claude
 
 ### Codex (OpenAI)
 
-Установите Codex-плагин через встроенную команду конвертера:
+Основной путь — **без Git и клонирования**. В исправленном выпуске пакет содержит конвертер,
+зависимости, все файлы навыка и `template1.docx`:
 
-```bash
-sfu-converter agents install --only codex
+```powershell
+python -m pip install --upgrade sfu-converter
+python -m sfu_converter agents install --only codex
 ```
 
-Команда добавляет marketplace из репозитория и устанавливает `sfu-converter@sfu-converter` через
-`codex plugin ...`. Для Codex плагин публикует один входной скилл `sfu-converter`, чтобы не нужно
-было вручную вызывать общий и профильные скиллы по отдельности.
+При доступной консольной команде второй шаг можно записать как
+`sfu-converter agents install --only codex`. Установка через pipx также поддерживается.
+Команда регистрации использует ресурсы установленного пакета, а не скачивает другую версию
+навыка с GitHub. pip устанавливает зависимости и файлы; регистрация в Codex — отдельное явное
+действие, поскольку wheel не выполняет post-install-скрипты. Не нужны редактирование конфигов,
+копирование шаблона и повторный ввод папки проекта.
 
-Ручной вариант:
+**Версия PyPI 0.3.0 ещё не содержит файлы плагина.** Исправленный путь требует публикации
+нового выпуска 0.4.0. До публикации можно установить подготовленный wheel:
 
-```bash
-codex plugin marketplace add bounchich1/sfu_converter
-codex plugin add sfu-converter@sfu-converter
+```powershell
+python -m pip install /path/to/sfu_converter-0.4.0-py3-none-any.whl
+python -m sfu_converter agents install --only codex
 ```
 
-Ручной запасной вариант без плагина: Codex автоматически читает файл `AGENTS.md` в корне рабочего репозитория.
-Скопируйте [`AGENTS.md`](../AGENTS.md) из этого проекта в корень вашего рабочего каталога (или
-работайте прямо в клоне `sfu_converter`). Codex подхватит правила синтаксиса и цикл lint → convert.
+После регистрации перезапустите Codex и используйте `$sfu-converter` в папке своего отчёта.
+Привязка использует тот Python, в который установили пакет, включая venv или `pip --user`.
+При обновлении/переносе Python повторите команду регистрации.
 
-```bash
-cp /path/to/sfu_converter/AGENTS.md ./AGENTS.md
+**Альтернатива — установка из клона одной командой.** Здесь установщик сам создаёт отдельное
+Python-окружение и устанавливает зависимости из локального исходного кода.
+
+Требуются Python **3.10+**, Codex с командой `plugin add` и интернет для установки зависимостей.
+Права администратора, Word, pipx и редактирование PATH не нужны.
+
+Windows, из клона:
+
+```powershell
+git clone https://github.com/bounchich1/sfu_converter.git
+cd sfu_converter
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
+
+macOS/Linux:
+
+```sh
+git clone https://github.com/bounchich1/sfu_converter.git
+cd sfu_converter
+sh install.sh
+```
+
+Если Python отсутствует, слишком старый или недоступен, скрипт завершится с понятной ошибкой
+на русском. Он не устанавливает Python автоматически. На Linux для создания окружений может
+понадобиться системный пакет `python3-venv`. При отсутствии Codex выводится отдельная подсказка.
+
+После успешной установки перезапустите Codex. Откройте **папку своего отчёта** и вызовите
+`$sfu-converter` или попросите оформить документ СФУ. Навык знает точный путь к отдельному
+Python-окружению; глобальная команда `sfu-converter` не требуется. Поставляемый шаблон находится
+в плагине, а launcher передаёт его абсолютный путь и `--skip-generated-front-matter` при
+конвертации без явного `--template`. Можно выбрать свой файл шаблона.
+
+На Windows установка хранится в `%LOCALAPPDATA%/sfu-converter/installation`, на macOS —
+`~/Library/Application Support/sfu-converter/installation`, на Linux —
+`${XDG_DATA_HOME:-~/.local/share}/sfu-converter/installation`. Клон можно переместить или удалить
+после установки. Отчёты и их изображения остаются в текущем проекте пользователя.
+
+Повторите ту же команду для проверки или обновления. Неизменившаяся установка переиспользуется;
+изменённый код получает отдельное окружение и версию плагина, поэтому активная папка плагина
+не удаляется. Другие плагины и файлы проекта не изменяются.
+
+Дополнительные параметры Windows: `-PythonPath`, `-CodexPath`, `-InstallDirectory`.
+Вызов напрямую на любой ОС: `python scripts/install_codex.py --codex <путь> --install-dir <путь>`.
+
+Ручная регистрация `.agents/plugins/marketplace.json` предназначена для разработки;
+сама по себе она не устанавливает Python-зависимости. Для полной установки используйте
+пакетную команду или установщик клона выше.
 
 ### OpenCode
 
@@ -119,3 +169,15 @@ cp /path/to/sfu_converter/GEMINI.md ./GEMINI.md
 Если у вас нет агента с доступом к терминалу — используйте Flow 1: один промпт
 [`prompts/SFU_WEB_PROMPT.md`](../prompts/SFU_WEB_PROMPT.md). Подробности —
 [workflow-web.md](workflow-web.md).
+
+## Проверка исправленного выпуска
+
+Локально проверено на Windows и Python 3.14.3: 586 тестов прошли; настроенный в проекте
+порог покрытия 100% достигнут. Полные проверки установки запускаются в отдельном CODEX_HOME:
+чистый клон без .git, wheel в новом venv, pip --user с отдельной пользовательской папкой,
+повторная регистрация, отсутствие глобального CLI и перемещение клона после установки.
+Проверены lint и конвертация семи профилей с исходным template1.docx, таблицами и изображениями,
+а также русская ошибка при отсутствии Python. Все восемь YAML-заголовков навыков проверены.
+Собраны wheel и исходный архив; wheel дополнительно собран из архива без Git-метаданных.
+macOS/Linux entrypoint подготовлен, но на этих ОС здесь не запускался. Новый выпуск не
+загружался в PyPI; обычный pip install начнёт получать исправления после публикации 0.4.0.
